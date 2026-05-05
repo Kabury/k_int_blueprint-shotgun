@@ -148,14 +148,30 @@ script.on_event(e.on_script_trigger_effect, function(event)
     local character = event.source_entity
     if not character then return end
 
+
+	local technologies = character.force.technologies
+	local bonus = settings.startup["blueprint-shotgun-cheat-bonus"].value
+	local bonus2 = 0
+	
+
+	for i = 1, 8 do
+    	local tech_name = "blueprint-shotgun-upgrade-" .. i
+    	if technologies[tech_name] and technologies[tech_name].researched then
+        	bonus = bonus + 1
+        	if i == 3 or i == 6 then
+            	bonus2 = bonus2 + 1
+        	end
+    	end
+	end
+
     local character_radius = character.get_radius()
-    local radius = 15 + character_radius
+    local radius = 15 + character_radius + 2*bonus
 
     -- render.debug_circle({g = 0.15, a = 0.15}, radius, surface, character)
     -- render.debug_circle({g = 0.15, b = 0.15, a = 0.15}, radius + 3.5, surface, character)
 
     local data = utils.get_character_data(character)
-    if data.mode == "build" and event.tick - data.tick < 30 then return end
+    if data.mode == "build" and event.tick - data.tick < math.max(3, 30 - (2 * bonus)) then return end
 
     local source_pos = event.source_position --[[@as MapPosition]]
     local target_pos = event.target_position --[[@as MapPosition]]
@@ -168,16 +184,12 @@ script.on_event(e.on_script_trigger_effect, function(event)
 
     -- render.debug_circle({r = 1}, 1/4, surface, target_pos)
 
-    if vec.dist2(character.position, target_pos) > (15 + character.get_radius())^2 then
+    if vec.dist2(character.position, target_pos) > radius^2 then
         target_pos = vec.add(character.position, vec.rotate({x = 0, y = -radius}, angle))
         -- render.debug_circle({g = 1}, 1/4, surface, target_pos)
     end
 
-    local technologies = character.force.technologies
-    local bonus = settings.startup["blueprint-shotgun-cheat-bonus"].value
-    if technologies["blueprint-shotgun-upgrade-1"].researched then bonus = bonus + 1 end
-    if technologies["blueprint-shotgun-upgrade-2"].researched then bonus = bonus + 1 end
-
+    
     local inventory = character.get_main_inventory() --[[@as LuaInventory]]
     local gun_index = character.selected_gun_index
     local ammo_inv = character.get_inventory(defines.inventory.character_ammo) --[[@as LuaInventory]]
@@ -199,12 +211,12 @@ script.on_event(e.on_script_trigger_effect, function(event)
         mining_speed = (2 + bonus) * 5/4,
         source_pos = vec.add(source_pos, vec.rotate({x = 0, y = -1.125}, target_direction * direction_to_angle)),
         target_pos = target_pos,
-        radius = 3.5,
+        radius = 1 + bonus,
         tick = event.tick,
     }
 
     if data.mode == "build" then
-        if event.tick - data.tick < 30 then return end
+        if event.tick - data.tick < math.max(3, 30 - (2 * bonus)) then return end
 
         local i = 1
         local max_tries = 1
@@ -238,7 +250,7 @@ script.on_event(e.on_script_trigger_effect, function(event)
 
             if used_item_count > 0 then
                 game.play_sound{path = "blueprint-shotgun-shoot", position = source_pos}
-                data.tick = (tiles and not not_tiles) and event.tick - 25 or event.tick
+                data.tick = event.tick
                 break
             else
                 params.target_pos = vec.add(params.target_pos, offset)
@@ -253,16 +265,16 @@ script.on_event(e.on_script_trigger_effect, function(event)
     end
 
     if data.mode == "mine" then
-        if event.tick - data.tick < 3 then return end
+        if event.tick - data.tick < math.max(1, 3 - bonus2) then return end
 
-        params.radius = 2
+        params.radius = 1 + bonus
 
         local i = 1
         local max_tries = 1
         local offset = {x = 0, y = 0}
 
         if not data.aim_position then
-            max_tries = 5
+            max_tries = 5 + bonus
             offset = vec.rotate({x = 0, y = -3.5}, angle)
             params.target_pos = vec.add(character.position, vec.rotate({x = 0, y = -1 - character_radius}, angle))
         else
@@ -292,7 +304,7 @@ script.on_event(e.on_script_trigger_effect, function(event)
 
         if not mined then
             if data.auto_swap == false then return end
-            if event.tick - data.tick < 30 then return end
+            if event.tick - data.tick < math.max(3, 30 - (2 * bonus)) then return end
             data.mode = "build"
         end
     end

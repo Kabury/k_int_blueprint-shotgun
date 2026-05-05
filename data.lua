@@ -157,11 +157,16 @@ data:extend{{
     key_sequence = "CONTROL + TAB",
 }} --[[@as data.CustomInputPrototype[] ]]
 
-for i = 1, 2 do
+for i = 1, 8 do
     local ingredients = {{"automation-science-pack", 1}}
-    local prerequisites = i == 1 and {"blueprint-shotgun"} or {"blueprint-shotgun-upgrade-1", "logistic-science-pack"}
-    if i == 2 then
-        ingredients[2] = {"logistic-science-pack", 1}
+	local prerequisites = {}
+	if i == 1 then
+        prerequisites = {"blueprint-shotgun"}
+    else
+        prerequisites = {"blueprint-shotgun-upgrade-" .. (i - 1)}
+    end
+    if i > 4 then
+        ingredients[2] =  {"logistic-science-pack", 1}
     end
 
     data:extend{{
@@ -280,3 +285,4 @@ end
 require("compatibility/bobelectronics")
 require("compatibility/PlanetsLib")
 require("compatibility/Ultracube")
+require("compatibility/pyanodon")

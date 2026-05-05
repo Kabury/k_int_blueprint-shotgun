@@ -5,6 +5,8 @@ Date: 2026-04-08
     - Fixed exploit with upgrading ghost after shooting item to get a free upgrade
   Compatibility:
     - Altered recipe for Bob's Electronics
+  Chagnes:
+    - pY compat, more bonuses
 ---------------------------------------------------------------------------------------------------
 Version: 0.2.18
 Date: 2026-02-06
